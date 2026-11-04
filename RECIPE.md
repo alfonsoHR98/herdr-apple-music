@@ -1,167 +1,171 @@
 # Apple Music
 
-Apple Music para Herdr: la app Música de macOS dentro de la ventana. Una barra delgada al pie del
-sidebar muestra lo que suena y tiene los botones de reproducción, y un buscador encuentra música en
-tu biblioteca (con filtro de solo descargadas) o en todo el catálogo de Apple Music, sin salir de Herdr.
+Apple Music for Herdr: the macOS Music app inside the window. A thin bar at the foot of the sidebar
+shows what is playing and has the playback buttons, and a search finds music in your library (with a
+downloaded-only filter) or in the whole Apple Music catalog, without leaving Herdr.
 
 ![Apple Music](preview.png)
 
-## Qué se ve
+## What it looks like
 
-**La barra** (un bloque del layout, 92 px de alto, del ancho del sidebar; 0 px mientras no suena nada):
-- Fondo `background` del tema y una línea de 1 px `border` arriba. Texto de 12 px en `muted`.
-- Fila 1: un icono de nota musical de 12 px (`ansi1` al reproducir, `dim` en pausa), el título de la
-  canción (`foreground`, peso medio, `muted` en pausa, truncado) y el artista (`dim`, truncado, es
-  lo primero que se encoge). El tooltip es `título · artista`.
-- Fila 2: tiempo transcurrido (34 px, 11 px `dim`), una barra de progreso redondeada de 4 px de
-  alto (pista `raised`, relleno `ansi2`, `dim` en pausa) que ocupa el ancho que dejan los dos
-  tiempos, y el tiempo total (34 px, alineado a la derecha).
-- Fila 3, centrada, con 6 px entre botones: anterior, atrás 10 s, play/pausa (botón redondo de 28 px
-  con fondo `raised` e icono `foreground`; los demás son de 24 px y `muted`), adelante 10 s,
-  siguiente y una lupa que abre el buscador. Los iconos son SVG estilo Lucide de 12 px
-  (`skip-back`, `rewind`, `play`, `pause`, `fast-forward`, `skip-forward`, `search`, `music`). Al
-  pasar el cursor: fondo `hover` e icono `foreground`.
+**The bar** (a layout block, 92 px tall, sidebar width; 0 px while nothing is playing):
+- Theme `background` fill and a 1 px `border` line on top. 12 px text in `muted`.
+- Row 1: a 12 px music-note icon (`ansi1` while playing, `dim` when paused), the song title
+  (`foreground`, medium weight, `muted` when paused, truncated) and the artist (`dim`, truncated, the
+  first thing to shrink). The tooltip is `title · artist`.
+- Row 2: elapsed time (34 px, 11 px `dim`), a 4 px tall rounded progress bar (`raised` track, `ansi2`
+  fill, `dim` when paused) that takes the width the two times leave, and the total time (34 px,
+  right-aligned).
+- Row 3, centered, 6 px between buttons: previous, back 10 s, play/pause (28 px round button with a
+  `raised` background and `foreground` icon; the others are 24 px and `muted`), forward 10 s, next and
+  a magnifier that opens the search. Icons are 12 px Lucide-style SVGs (`skip-back`, `rewind`, `play`,
+  `pause`, `fast-forward`, `skip-forward`, `search`, `music`). On hover: `hover` background and
+  `foreground` icon.
 
-**El buscador** (un diálogo de 440 × 500 px, fondo `popover`, 12 px de relleno, 8 px entre elementos):
-- Un campo de 34 px con borde `accent`, esquinas de 8 px y placeholder "Search your library…".
-- Tres píldoras de 24 px de alto: **Downloaded**, **All** y **Catalog**. La activa tiene borde `accent` y fondo
-  `selected`; la otra, borde `border`. A la derecha, el conteo de resultados ("18",
-  "100+" en el tope), 11 px `dim`.
-- Una lista virtual (`v_virtual_list` con `VirtualListScrollHandle` y `Scrollbar`) de filas de 52 px de alto, 6 px de relleno lateral, 10 px entre elementos, esquinas de 8 px
-  y fondo `hover` al pasar el cursor: la portada (40 px, esquinas de 6 px, fondo `raised`; mientras
-  no hay portada, una nota musical `dim` de 14 px), el título (12.5 px `foreground`) y debajo
-  "artista · álbum" (11 px `muted`), ambos truncados, y a la derecha un `↓` (11 px `ansi2`) si la
-  pista está descargada.
-- La fila seleccionada (la primera al abrir y tras cada cambio de texto o de filtro) tiene fondo `selected`.
-- Pie (10.5 px `dim`): "↑↓ select · ↵ play · ctrl-s playlist · tab filter · esc", y en Catalog "↑↓ select · ↵ preview · tab filter · ctrl-o open in Music · esc".
-- Una fila cuyo preview suena lleva a la derecha "▶ preview" en `accent`.
-- Mensajes en lugar de la lista (12 px `muted`): en Catalog "Type to search all of Apple Music.", "Searching Apple Music…", "Couldn't reach Apple Music: <error>" y "Nothing found."; en las otras "Loading your library…", "Couldn't read Music:
-  <error>", "No downloaded tracks match. Try “All”." y "Nothing matches.".
+**The search** (a 440 × 500 px dialog, `popover` background, 12 px padding, 8 px between elements):
+- A 34 px field with an `accent` border, 8 px corners and the placeholder "Search your library…".
+- Three 24 px tall pills: **Downloaded**, **All** and **Catalog**. The active one has an `accent` border
+  and `selected` background; the others, a `border` border. On the right, the result count ("18",
+  "100+" at the cap), 11 px `dim`.
+- A virtual list (`v_virtual_list` with `VirtualListScrollHandle` and `Scrollbar`) of 52 px tall rows,
+  6 px side padding, 10 px between elements, 8 px corners and `hover` background on hover: the cover
+  (40 px, 6 px corners, `raised` background; until the cover arrives, a 14 px `dim` music note), the
+  title (12.5 px `foreground`) and below it "artist · album" (11 px `muted`), both truncated, and on the
+  right a `↓` (11 px `ansi2`) if the track is downloaded.
+- The selected row (the first on open and after every text or filter change) has a `selected`
+  background.
+- Footer (10.5 px `dim`): "↑↓ select · ↵ play · ctrl-s playlist · tab filter · esc", and in Catalog
+  "↑↓ select · ↵ preview · tab filter · ctrl-o open in Music · esc".
+- A row whose preview is playing carries "▶ preview" on the right in `accent`.
+- Messages in place of the list (12 px `muted`): in Catalog "Type to search all of Apple Music.",
+  "Searching Apple Music…", "Couldn't reach Apple Music: <error>" and "Nothing found."; in the others
+  "Loading your library…", "Couldn't read Music: <error>", "No downloaded tracks match. Try “All”." and
+  "Nothing matches.".
 
-## Cómo se comporta
+## How it behaves
 
-- **Sondeo de la barra:** cada 3 s pregunta a la app Música qué suena (un `osascript`); el reloj y la
-  barra de progreso se mueven solos cada segundo entre sondeos. Si Música no está abierta, o está
-  detenida, no hay canción: el bloque se encoge a 0 px. Cuando suena algo crece a 92 px. El bloque
-  nunca se oculta, porque un bloque oculto no arranca su mod.
-- **Botones:** anterior y siguiente llaman a `previousTrack()` y `nextTrack()`; play/pausa llama a
-  `playpause()` y cambia de inmediato (el siguiente sondeo lo corrige); atrás y adelante mueven
-  `playerPosition` 10 s. Tras cada pulsación la barra recarga su estado. Un botón no debe iniciar un
-  arrastre, así que detiene la propagación del mouse-down.
-- **Tecla de búsqueda:** `alt-shift-m` ejecuta `mod.open:apple-music`, igual que la lupa. El mismo mod
-  decide en `init` que es el buscador cuando `props().overlay` existe.
-- **Carga:** al abrir el buscador lee toda la biblioteca una sola vez, con pocas llamadas en bloque
-  (nombres, artistas, álbumes, clase e id persistente), y filtra en JavaScript, así que escribir es
-  instantáneo.
-- **Catalog:** al escribir (con 350 ms de espera tras la última tecla) pide
-  `https://itunes.apple.com/search?term=<texto>&entity=song&limit=25&country=<cc>` (API pública de
-  iTunes, sin clave) con `fetch`; `<cc>` sale de `defaults read NSGlobalDomain AppleLocale` (`en_MX` →
-  `mx`, por defecto `us`). Cada resultado pasa a una fila `[título, artista, álbum, 0, "cat-<trackId>",
-  trackViewUrl, previewUrl, artworkUrl100 con 100x100bb cambiado a 112x112bb]`. Las respuestas de una
-  búsqueda vieja se descartan con un contador. Con el campo vacío no se pide nada.
-  **Enter, clic o ctrl-p** reproducen el preview (un clic también selecciona la fila); **ctrl-o** ejecuta
-  `open -a Music <trackViewUrl>` (solo si empieza por `https://music.apple.com/`) y cierra el diálogo.
-  El preview corre como un
-  terminal de herdr-core, no como hijo de `exec`: `exec` corta lo que deja en segundo plano al terminar y
-  el audio se callaría al instante. Se lanza con
-  `hc(["run", "--name", "am-preview", "--bg", "--no-parent", "--rm", "--json", "--", "sh", "-c",
+- **Bar polling:** every 3 s it asks the Music app what is playing (one `osascript`); the clock and the
+  progress bar move on their own every second between polls. If Music isn't running, or is stopped,
+  there is no song: the block shrinks to 0 px. When something plays it grows to 92 px. The block is
+  never hidden, because a hidden block doesn't start its mod.
+- **Buttons:** previous and next call `previousTrack()` and `nextTrack()`; play/pause calls
+  `playpause()` and flips immediately (the next poll corrects it); back and forward move
+  `playerPosition` by 10 s. After each press the bar reloads its state. A button must not start a drag,
+  so it stops mouse-down propagation.
+- **Search key:** `alt-shift-m` runs `mod.open:apple-music`, same as the magnifier. The same mod decides
+  in `init` that it is the search when `props().overlay` exists.
+- **Loading:** on opening the search it reads the whole library once, in a few bulk calls (names,
+  artists, albums, class and persistent id), and filters in JavaScript, so typing is instant.
+- **Catalog:** while typing (with a 350 ms wait after the last key) it requests
+  `https://itunes.apple.com/search?term=<text>&entity=song&limit=25&country=<cc>` (public iTunes API,
+  no key) with `fetch`; `<cc>` comes from `defaults read NSGlobalDomain AppleLocale` (`en_MX` → `mx`,
+  default `us`). Each result becomes a row `[title, artist, album, 0, "cat-<trackId>", trackViewUrl,
+  previewUrl, artworkUrl100 with 100x100bb changed to 112x112bb]`. Responses from an old search are
+  discarded with a counter. With an empty field nothing is requested.
+  **Enter, click or ctrl-p** play the preview (a click also selects the row); **ctrl-o** runs
+  `open -a Music <trackViewUrl>` (only if it starts with `https://music.apple.com/`) and closes the
+  dialog. The preview runs as a herdr-core terminal, not as a child of `exec`: `exec` cuts whatever it
+  leaves in the background when it finishes, and the audio would go silent instantly. It is launched
+  with `hc(["run", "--name", "am-preview", "--bg", "--no-parent", "--rm", "--json", "--", "sh", "-c",
   'curl -sfL --max-time 20 -o "$1" "$2" && afplay "$1"', "preview", <data>/preview.m4a, <previewUrl>])`
-  (antes se hace `hc kill am-preview`, porque un nombre solo puede tenerlo un terminal vivo). Enter o ctrl-p
-  otra vez, otro preview, ctrl-o o cerrar el diálogo lo detienen con `hc(["kill", "am-preview"])`; un
-  temporizador de 31 s quita la marca "▶ preview" cuando acaba solo.
-- **Portadas:** al cargar y en cada cambio del texto o del filtro, pide las portadas que faltan de las
-  primeras 30 filas (una petición a la vez; si llega otra, se repite al terminar). Un `osascript`
-  de AppleScript escribe `<id>.jpg` con los bytes reales (`write` de `raw data of artwork 1`), y
-  `sips -s format jpeg -Z 112` las reduce y normaliza a JPEG. Las del catálogo se bajan con `curl` desde la
-  URL que da la API, en `cat-<trackId>.jpg`. Se guardan en
-  `~/.config/herdr-app/data/apple-music/art/` y se dibujan con `image("data/apple-music/art/<id>.jpg")`.
-  Si ya existe el archivo no se vuelve a pedir.
-- **Filtro:** el texto se parte por espacios y cada palabra debe aparecer en "título artista álbum",
-  sin distinguir mayúsculas ni acentos. Downloaded (la opción por defecto) deja solo las pistas
-  cuya clase es `fileTrack`; All deja todas. Se dibujan como máximo 100 filas.
-- **Reproducir:** un clic en una fila, o Enter sobre la fila seleccionada, cierra el diálogo y reproduce esa
-  pista por su id persistente. Esc cierra el diálogo.
-- **Teclas que el campo se queda:** el campo de texto atrapa las teclas que tienen una acción propia
-  (`ctrl-a` es "inicio de línea") y no llegan al `on_key_down` del contenedor. Usa solo teclas que el campo no
-  use: `ctrl-s`, `ctrl-o`, `ctrl-p`, `tab` y las flechas sí llegan.
-- **Agregar a una playlist:** `ctrl-s` sobre una fila de la biblioteca (id hexadecimal; en Catalog avisa con una notificación "No está en tu
-  biblioteca. Con ctrl-o se abre en Música y ahí la agregas.") cambia a la vista de playlists: guarda la búsqueda, vacía el campo con
-  `InputState.set_value("")`, carga las playlists propias con JXA (`userPlaylists` con `specialKind() ===
-  "none"` y no inteligentes, `[nombre, persistentID]`) y las muestra como filas con id `pl-<id>`,
-  reutilizando la lista, las flechas y el filtro del campo. Arriba, en lugar de las píldoras: `Add "<título>" to…`;
-  pie: "↑↓ select · ↵ add · ⌫ back · esc closes". Enter ejecuta un AppleScript (`first track of library
-  playlist 1 whose persistent ID is …`, `first user playlist whose persistent ID is …`, comprueba que no esté ya
-  por nombre y artista, y `duplicate t to p`), cierra el diálogo y avisa con `notify` ("agregada a" o "ya estaba
-  en"). Backspace con el campo vacío restaura la búsqueda de antes. Tab, ctrl-o y ctrl-p no actúan ahí.
-- **Tab:** `Tab` pasa al filtro siguiente (Downloaded → All → Catalog → Downloaded) y `Shift+Tab` al anterior, con
-  `cx.stop_propagation()` para que el campo no la use; lo hace el mismo `on_key_down` y llama a la misma función que
-  el clic en la píldora.
-- **Flechas:** el campo conserva el foco y un `on_key_down` en el contenedor del diálogo recibe las
-  teclas: ↑ ↓ mueven la selección de a una fila, Re Pág y Av Pág de a 6, Inicio y Fin van a los
-  extremos (con `cx.stop_propagation()` para que el campo no las use). Tras moverla se llama a
-  `scroll_to_item(sel)` para dejar la fila a la vista, y al cambiar texto o filtro la selección vuelve a 0.
-- El estado del reproductor es `playing`, `paused` o `stopped`; solo `playing` mueve el reloj.
+  (first `hc kill am-preview`, because a name can belong to only one live terminal). Enter or ctrl-p
+  again, another preview, ctrl-o or closing the dialog stop it with `hc(["kill", "am-preview"])`; a 31 s
+  timer removes the "▶ preview" mark when it ends by itself.
+- **Covers:** on load and on every text or filter change, it requests the missing covers of the first 30
+  rows (one request at a time; if another arrives, it repeats when done). An AppleScript `osascript`
+  writes `<id>.jpg` with the real bytes (`write` of `raw data of artwork 1`), and
+  `sips -s format jpeg -Z 112` downsizes and normalizes them to JPEG. Catalog ones are downloaded with
+  `curl` from the URL the API gives, as `cat-<trackId>.jpg`. They are stored in
+  `~/.config/herdr-app/data/apple-music/art/` and drawn with `image("data/apple-music/art/<id>.jpg")`.
+  If the file already exists it isn't requested again.
+- **Filter:** the text is split on spaces and every word must appear in "title artist album", case and
+  accent insensitive. Downloaded (the default) keeps only tracks whose class is `fileTrack`; All keeps
+  all. At most 100 rows are drawn.
+- **Play:** a click on a row, or Enter on the selected row, closes the dialog and plays that track by
+  its persistent id. Esc closes the dialog.
+- **Keys the field swallows:** the text field traps keys that have their own action (`ctrl-a` is "start
+  of line") and they never reach the container's `on_key_down`. Use only keys the field doesn't use:
+  `ctrl-s`, `ctrl-o`, `ctrl-p`, `tab` and the arrows do arrive.
+- **Add to a playlist:** `ctrl-s` on a library row (hexadecimal id; in Catalog it notifies "Not in your
+  library. Press ctrl-o to open it in Music and add it there.") switches to the playlists view: it saves
+  the search, empties the field with `InputState.set_value("")`, loads the user's playlists with JXA
+  (`userPlaylists` with `specialKind() === "none"` and not smart, `[name, persistentID]`) and shows them
+  as rows with id `pl-<id>`, reusing the list, the arrows and the field filter. On top, in place of the
+  pills: `Add "<title>" to…`; footer: "↑↓ select · ↵ add · ⌫ back · esc closes". Enter runs an
+  AppleScript (`first track of library playlist 1 whose persistent ID is …`, `first user playlist whose
+  persistent ID is …`, checks it isn't already there by name and artist, and `duplicate t to p`), closes
+  the dialog and notifies ("added to" or "was already in"). Backspace on an empty field restores the
+  previous search. Tab, ctrl-o and ctrl-p do nothing there.
+- **Tab:** `Tab` moves to the next filter (Downloaded → All → Catalog → Downloaded) and `Shift+Tab` to
+  the previous one, with `cx.stop_propagation()` so the field doesn't use it; the same `on_key_down`
+  does it and calls the same function as clicking the pill.
+- **Arrows:** the field keeps focus and an `on_key_down` on the dialog container receives the keys: ↑ ↓
+  move the selection one row, Page Up and Page Down by 6, Home and End go to the ends (with
+  `cx.stop_propagation()` so the field doesn't use them). After moving it, `scroll_to_item(sel)` keeps
+  the row in view, and on a text or filter change the selection goes back to 0.
+- The player state is `playing`, `paused` or `stopped`; only `playing` moves the clock.
 
-## Construido con
+## Built with
 
-- **Layout:** un bloque `{ "id": "music", "type": "block", "size": { "px": 0 }, "min": 0,
-  "content": { "mod": "apple-music" } }` en una columna, por ejemplo el sidebar encima de su pie. El
-  mod busca el bloque por ese id (`layout()`) y llama a `layout.resize` y `layout.show`.
-- **Un mod, dos papeles:** `mods/apple-music/main.js` exporta por defecto una sola `View`.
-  `mod.json` es `{ "place": "none", "title": "Apple Music", "overlay": { "kind": "dialog",
-  "width": 440, "height": 500 } }`. En `init`, si `props()?.overlay` existe es el buscador; si no,
-  la barra. (El primer argumento de `init` no son las props del overlay: hay que leer `props()`.)
-- **Tecla:** `keys.json` `{ "global": { "alt-shift-m": "mod.open:apple-music" } }`.
-- **Funciones de herdr:** `exec`, `theme`, `run` (`mod.open`, `layout.resize`, `layout.show`),
-  `layout`, `props`, `closeOverlay`, `notify`, `hc`. De `gpui-base`: `h_flex`, `v_flex`, `InputState`, `Input`.
-  También `cx.timer.every`, `cx.timer.after`, `cx.spawn`, `.overflow_y_scrollbar()` y `.tooltip()`.
-- **Red:** solo en Catalog: `itunes.apple.com`, `mzstatic.com` (portadas) y `audio-ssl.itunes.apple.com` (preview).
-- **Programas que ejecuta:** `osascript -l JavaScript -e <código>` contra la app Música (JXA),
-  `osascript -e <AppleScript>` para las portadas, `sips` para reducirlas, y en Catalog `hc run` con `curl` y
-  `afplay` para el preview, y `open -a Music`. La barra consulta antes `Application("Music").running()` para no abrir
-  Música; el buscador sí la abre.
-- **JXA que usa:** `Application("Music")`: `running()`, `playerState()`, `currentTrack()` (`name`,
-  `artist`, `duration`), `playerPosition` (lectura y escritura), `playpause()`, `previousTrack()`,
-  `nextTrack()`, `libraryPlaylists[0].tracks` con las lecturas en bloque `.name()`, `.artist()`,
-  `.album()`, `.class()`, `.persistentID()`, y `libraryPlaylists[0].tracks.whose({ persistentID:
-  "<id>" })[0].play()` (valida el id como hexadecimal antes de ponerlo en el código).
-- **Arte:** las portadas de Música y los ocho SVG de la lista de arriba, estilo Lucide, dibujados con
-  `svg("mods/apple-music/<nombre>.svg")` para que tomen el color del texto.
+- **Layout:** a block `{ "id": "music", "type": "block", "size": { "px": 0 }, "min": 0,
+  "content": { "mod": "apple-music" } }` in a column, for example the sidebar above its footer. The mod
+  finds the block by that id (`layout()`) and calls `layout.resize` and `layout.show`.
+- **One mod, two roles:** `mods/apple-music/main.js` default-exports a single `View`. `mod.json` is
+  `{ "place": "none", "title": "Apple Music", "overlay": { "kind": "dialog", "width": 440, "height": 500 } }`.
+  In `init`, if `props()?.overlay` exists it is the search; otherwise, the bar. (The first argument of
+  `init` is not the overlay's props: read `props()`.)
+- **Key:** `keys.json` `{ "global": { "alt-shift-m": "mod.open:apple-music" } }`.
+- **Herdr functions:** `exec`, `theme`, `run` (`mod.open`, `layout.resize`, `layout.show`), `layout`,
+  `props`, `closeOverlay`, `notify`, `hc`. From `gpui-base`: `h_flex`, `v_flex`, `InputState`, `Input`.
+  Also `cx.timer.every`, `cx.timer.after`, `cx.spawn`, `.overflow_y_scrollbar()` and `.tooltip()`.
+- **Network:** only in Catalog: `itunes.apple.com`, `mzstatic.com` (covers) and
+  `audio-ssl.itunes.apple.com` (preview).
+- **Programs it runs:** `osascript -l JavaScript -e <code>` against the Music app (JXA), `osascript -e
+  <AppleScript>` for covers, `sips` to downsize them, and in Catalog `hc run` with `curl` and `afplay`
+  for the preview, and `open -a Music`. The bar first checks `Application("Music").running()` so it
+  doesn't open Music; the search does.
+- **JXA it uses:** `Application("Music")`: `running()`, `playerState()`, `currentTrack()` (`name`,
+  `artist`, `duration`), `playerPosition` (read and write), `playpause()`, `previousTrack()`,
+  `nextTrack()`, `libraryPlaylists[0].tracks` with the bulk reads `.name()`, `.artist()`, `.album()`,
+  `.class()`, `.persistentID()`, and `libraryPlaylists[0].tracks.whose({ persistentID: "<id>" })[0].play()`
+  (validates the id as hexadecimal before putting it in the code).
+- **Art:** the covers from Music and the eight SVGs listed above, Lucide style, drawn with
+  `svg("mods/apple-music/<name>.svg")` so they take the text color.
 
-## Ojo con
+## Watch out
 
-- Solo macOS, y la primera llamada hace que macOS pida permiso para que Herdr controle Música: la
-  barra queda vacía hasta que se acepta (Ajustes del Sistema → Privacidad y seguridad →
-  Automatización).
-- Ejecuta el JXA con `exec("osascript", ["-l", "JavaScript", "-e", code])` y revisa `code`. Un
-  `osascript` por segundo sería pesado; 3 s más el reloj local basta.
-- "Descargada" es `class() === "fileTrack"`. Las canciones de streaming son `sharedTrack`; una
-  descarga aparece como `fileTrack`. Una canción retirada del catálogo es `sharedTrack` con estado
-  "no longer available" y aparece en All.
-- No llames a `Application("Music").libraryPlaylists[0]` desde la barra sin comprobar antes
-  `running()`: abriría Música.
-- Las portadas no se pueden guardar desde JXA (`write` escribe el texto de la descripción, no los bytes):
-  usa AppleScript y `write` sobre un archivo abierto con `open for access`, fuera del bloque `tell`.
-- Nunca pongas un nombre de canción o un id en el JXA sin validar: arma el código de reproducción
-  solo con un id que cumpla `^[0-9A-Fa-f]+$`.
-- El campo del buscador roba el foco al abrirse (vuelve a enfocarlo a los 300 ms, como el selector
-  del mod de Pokémon), y lo que la persona esté escribiendo en ese momento cae dentro.
-- La app Música no tiene en su AppleScript una orden para reproducir una canción del catálogo que no está en
-  la biblioteca: por AppleScript no se puede: `duplicate` de una pista de estación (`urlTrack`) falla con *Can only
-  duplicate subscription tracks to library source*. Se probó manejar la interfaz de Música por accesibilidad
-  (abrir la página, pulsar el botón *More* de la fila y elegir *Add to Playlist*): funciona, pero se descartó por
-  frágil y por exigir el permiso de Accesibilidad. La receta no lo incluye.
-- Límites: 100 filas; la biblioteca se carga una vez por apertura del buscador; se reproduce una
-  pista, sin armar cola; en Linux o Windows no hay nada que mostrar.
+- macOS only, and the first call makes macOS ask to let Herdr control Music: the bar stays empty until
+  it's accepted (System Settings → Privacy & Security → Automation).
+- Run the JXA with `exec("osascript", ["-l", "JavaScript", "-e", code])` and review `code`. One
+  `osascript` per second would be heavy; 3 s plus the local clock is enough.
+- "Downloaded" is `class() === "fileTrack"`. Streaming songs are `sharedTrack`; a download shows up as
+  `fileTrack`. A song removed from the catalog is `sharedTrack` with status "no longer available" and
+  shows up in All.
+- Don't call `Application("Music").libraryPlaylists[0]` from the bar without checking `running()`
+  first: it would open Music.
+- Covers can't be saved from JXA (`write` writes the description text, not the bytes): use AppleScript
+  and `write` on a file opened with `open for access`, outside the `tell` block.
+- Never put a song name or an id in the JXA unvalidated: build the playback code only with an id that
+  matches `^[0-9A-Fa-f]+$`.
+- The search field steals focus when it opens (refocus it at 300 ms, like the picker of the Pokémon
+  mod), and whatever the person is typing at that moment lands inside it.
+- The Music app has no AppleScript command to play a catalog song that isn't in the library: it can't be
+  done by AppleScript: `duplicate` of a stream track (`urlTrack`) fails with *Can only duplicate
+  subscription tracks to library source*. Driving Music's interface through accessibility (open the
+  page, press the row's *More* button and choose *Add to Playlist*) was tried: it works, but was dropped
+  as brittle and because it needs the Accessibility permission. The recipe doesn't include it.
+- Limits: 100 rows; the library is loaded once per search opening; one track plays, no queue; on Linux
+  or Windows there is nothing to show.
 
-## Listo cuando
+## Done when
 
-- `herdr-app check mods/apple-music` pasa.
-- Con Música reproduciendo, en unos 3 s el bloque crece a 92 px y muestra título, artista, un reloj
-  y una barra que avanzan; la pausa los congela y los botones actúan sobre la app Música.
-- Con Música detenida o cerrada, el bloque mide 0 px y la barra no abre Música.
-- `alt-shift-m` abre el buscador; con el campo vacío lista las descargadas con su portada y un `↓`; escribir "an"
-  deja solo las que tienen eso en título, artista o álbum; All añade las de streaming; flecha abajo y Enter, o un clic en una fila, inicia esa canción en Música y cierra el diálogo.
-- En Catalog, escribir "daft punk" lista canciones con su portada; Enter toca el preview de 30 s de la elegida
-  (otra vez, o Esc, lo detiene) y `ctrl-o` la abre en Música.
-- Una búsqueda sin resultados lo dice en vez de mostrar una lista vacía.
+- `herdr-app check mods/apple-music` passes.
+- With Music playing, within about 3 s the block grows to 92 px and shows title, artist, a clock and a
+  bar that advance; pausing freezes them and the buttons act on the Music app.
+- With Music stopped or closed, the block is 0 px and the bar doesn't open Music.
+- `alt-shift-m` opens the search; with an empty field it lists the downloaded songs with their cover
+  and a `↓`; typing "an" leaves only those with that in title, artist or album; All adds streaming
+  ones; arrow down and Enter, or a click on a row, starts that song in Music and closes the dialog.
+- In Catalog, typing "daft punk" lists songs with their cover; Enter plays the 30 s preview of the
+  chosen one (again, or Esc, stops it) and `ctrl-o` opens it in Music.
+- A search with no results says so instead of showing an empty list.

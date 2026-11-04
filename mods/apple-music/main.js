@@ -1,9 +1,9 @@
-// apple-music: Apple Music (la app Música) dentro de Herdr.
-//  - Una barra al pie del sidebar con la canción actual y sus controles. No ocupa espacio
-//    mientras no suena nada (el id del bloque en el layout es BLOCK).
-//  - Un buscador (mod.open:apple-music, alt-shift-m) sobre tu biblioteca, con filtro de
-//    "solo descargadas": las pistas de clase fileTrack son las guardadas en este Mac.
-// Todo pasa por osascript contra la app Música: sin red y sin escribir nada en disco.
+// apple-music: Apple Music (the Music app) inside Herdr.
+//  - A bar at the foot of the sidebar with the current song and its controls. It takes no space
+//    while nothing is playing (the block id in the layout is BLOCK).
+//  - A search (mod.open:apple-music, alt-shift-m) over your library, with a "downloaded only"
+//    filter: tracks of class fileTrack are the ones stored on this Mac.
+// Everything goes through osascript against the Music app: no network and nothing written to disk.
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input, Scrollbar, v_virtual_list, VirtualListScrollHandle } from "gpui-base";
 import * as fs from "fs/promises";
@@ -15,17 +15,17 @@ const ICON = (name) => `mods/${NAME}/${name}.svg`;
 const SEEK_SECONDS = 10;
 const HEIGHT = 92;
 const MAX_ROWS = 100;
-const CAT_LIMIT = 25; // resultados que se piden al catálogo
+const CAT_LIMIT = 25; // results requested from the catalog
 const PREVIEW_REL = "data/apple-music/preview.m4a";
-const PREVIEW_NAME = "am-preview"; // nombre del terminal de herdr-core que toca el preview (solo puede haber uno vivo)
-const ROW = 54; // alto de cada fila (52 px + 2 px de separación)
-const ART_REL = "data/apple-music/art"; // portadas ya reducidas, en la carpeta de datos de la app
-const ART_PX = 112; // lado de la portada guardada (se dibuja a 40 px)
-const MAX_ART = 30; // portadas que se piden por vez: las primeras filas de la lista actual
+const PREVIEW_NAME = "am-preview"; // name of the herdr-core terminal that plays the preview (only one can be alive)
+const ROW = 54; // height of each row (52 px + 2 px gap)
+const ART_REL = "data/apple-music/art"; // downsized covers, in the app's data folder
+const ART_PX = 112; // side of the stored cover (drawn at 40 px)
+const MAX_ART = 30; // covers requested at a time: the first rows of the current list
 const artDir = () => `${appHome().replace(/\\/g, "/")}/${ART_REL}`;
 
-// Escribe la portada de cada pista (por id persistente) como <id>.jpg dentro de la carpeta dada.
-// AppleScript, no JXA: solo `write` guarda los bytes reales de la imagen.
+// Writes each track's cover (by persistent id) as <id>.jpg inside the given folder.
+// AppleScript, not JXA: only `write` stores the real bytes of the image.
 const ART_SCRIPT = `on run argv
   set dir to item 1 of argv
   set found to {}
@@ -68,7 +68,7 @@ const jxa = async (code) => {
   return r.stdout.trim();
 };
 
-// Qué suena. Preguntarle a una app Música cerrada la abriría, así que se comprueba antes.
+// What is playing. Asking a closed Music app would open it, so we check first.
 const READ = `(() => {
   const M = Application("Music");
   if (!M.running()) return "null";
@@ -88,21 +88,21 @@ const ACTIONS = {
   forward: `(() => { const M = Application("Music"); M.playerPosition = M.playerPosition() + ${SEEK_SECONDS}; })()`,
 };
 
-// Toda la biblioteca en pocas llamadas en bloque: [nombre, artista, álbum, descargada(1/0), persistentID].
+// The whole library in a few bulk calls: [name, artist, album, downloaded(1/0), persistentID].
 const LIBRARY = `(() => {
   const T = Application("Music").libraryPlaylists[0].tracks;
   const name = T.name(), artist = T.artist(), album = T.album(), cls = T.class(), id = T.persistentID();
   return JSON.stringify(name.map((n, i) => [n, artist[i], album[i], cls[i] === "fileTrack" ? 1 : 0, id[i]]));
 })()`;
 
-// Playlists propias (no inteligentes ni del sistema): [[nombre, persistentID], ...].
+// The user's own playlists (not smart or system ones): [[name, persistentID], ...].
 const PLAYLISTS = `(() => {
   const P = Application("Music").userPlaylists;
   const name = P.name(), id = P.persistentID(), kind = P.specialKind(), smart = P.smart();
   return JSON.stringify(name.map((n, i) => [n, id[i], kind[i], smart[i]]).filter((x) => x[2] === "none" && !x[3]).map((x) => [x[0], x[1]]));
 })()`;
 
-// Agrega una pista de la biblioteca a una playlist (sin duplicarla). Devuelve "added|already|<pista>|<playlist>".
+// Adds a library track to a playlist (without duplicating it). Returns "added|already|<track>|<playlist>".
 const ADD_SCRIPT = `on run argv
   set pid to item 1 of argv
   set plid to item 2 of argv
@@ -130,11 +130,11 @@ function find(node, id) {
 
 export default class AppleMusic extends View {
   init(_props, cx) {
-    // Abierto con mod.open: esta copia es el buscador.
+    // Opened with mod.open: this copy is the search.
     if (props()?.overlay) return this.initSearch(cx);
     this.state = null; // { title, artist, paused, seconds, duration, at }
     cx.timer.every(1000, (cx) => { if (this.state && !this.state.paused) cx.notify(); });
-    // Sondeo suave: un osascript cada 3 s (el reloj avanza solo entre sondeos).
+    // Gentle polling: one osascript every 3 s (the clock advances on its own between polls).
     cx.timer.every(3000, (cx) => cx.spawn((cx) => this.load(cx)));
     cx.spawn((cx) => this.load(cx));
   }
@@ -158,8 +158,8 @@ export default class AppleMusic extends View {
     cx.spawn(async (cx) => { await jxa(ACTIONS[action]).catch(() => {}); await this.load(cx); });
   }
 
-  // El bloque ocupa espacio solo mientras algo suena. Nunca se oculta: un bloque oculto no
-  // arranca su mod, así que nunca notaría que empieza la reproducción.
+  // The block takes space only while something is playing. It is never hidden: a hidden block
+  // doesn't start its mod, so it would never notice playback beginning.
   showBlock(px) {
     const node = find(layout(), BLOCK);
     if (!node) return;
@@ -167,28 +167,28 @@ export default class AppleMusic extends View {
     if (node.size?.px !== px) run("layout.resize", { id: BLOCK, px });
   }
 
-  // ---- el buscador -------------------------------------------------------------------------
+  // ---- the search --------------------------------------------------------------------------
 
   initSearch(cx) {
     this.search = true;
-    this.tracks = null; // null: cargando; [] o la lista
+    this.tracks = null; // null: loading; [] or the list
     this.error = null;
     this.query = "";
     this.mode = "downloaded"; // downloaded | all | catalog
-    this.art = {}; // id -> ruta de la portada lista
-    this.tried = new Set(); // ids ya pedidos (haya salido bien o no)
+    this.art = {}; // id -> path of the ready cover
+    this.tried = new Set(); // ids already requested (whether or not it worked)
     this.fetching = false;
     this.again = false;
-    this.sel = 0; // fila seleccionada con las flechas
+    this.sel = 0; // row selected with the arrows
     this.scroll = VirtualListScrollHandle.new();
-    this.cat = []; // resultados del catálogo de Apple Music
+    this.cat = []; // Apple Music catalog results
     this.catState = "idle"; // idle | loading | done | error
     this.catError = "";
     this.catToken = 0;
-    this.previewing = null; // id del preview que suena
-    this.view = "tracks"; // tracks | playlists (elegir a qué playlist agregar)
-    this.adding = null; // la pista que se va a agregar
-    this.playlists = null; // null: sin cargar; [[nombre, id], ...]
+    this.previewing = null; // id of the preview that is playing
+    this.view = "tracks"; // tracks | playlists (choosing which playlist to add to)
+    this.adding = null; // the track about to be added
+    this.playlists = null; // null: not loaded; [[nombre, id], ...]
     this.savedQuery = "";
     this.input = InputState.new({ placeholder: "Search…" });
     this.input.on("change", (_e, cx) => {
@@ -238,7 +238,7 @@ export default class AppleMusic extends View {
     return out;
   }
 
-  // ---- catálogo de Apple Music (API pública de búsqueda de iTunes: sin cuenta ni clave) ----
+  // ---- Apple Music catalog (iTunes public search API: no account or key) ----
 
   async country() {
     if (this._cc) return this._cc;
@@ -250,7 +250,7 @@ export default class AppleMusic extends View {
     return this._cc;
   }
 
-  // Espera a que se deje de escribir y lanza la búsqueda; las respuestas viejas se descartan.
+  // Waits until typing stops and launches the search; stale responses are discarded.
   scheduleCatalog(cx) {
     const q = this.query.trim();
     const token = ++this.catToken;
@@ -266,8 +266,8 @@ export default class AppleMusic extends View {
         const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=${CAT_LIMIT}&country=${cc}`);
         const data = await res.json();
         if (token !== this.catToken) return;
-        // Misma forma que una fila de la biblioteca: [título, artista, álbum, 0, id] y, detrás,
-        // [enlace en la tienda, preview, portada].
+        // Same shape as a library row: [title, artist, album, 0, id] followed by
+        // [store link, preview, cover].
         this.cat = (data.results ?? []).filter((x) => x.trackId && x.trackViewUrl).map((x) => [
           x.trackName, x.artistName, x.collectionName, 0, `cat-${x.trackId}`,
           x.trackViewUrl, x.previewUrl ?? "", String(x.artworkUrl100 ?? "").replace("100x100bb", `${ART_PX}x${ART_PX}bb`),
@@ -285,7 +285,7 @@ export default class AppleMusic extends View {
     });
   }
 
-  // Abre la canción del catálogo en la app Música (la página de la canción; ahí se le da play).
+  // Opens the catalog song in the Music app (the song page; play it from there).
   openInMusic(t, cx) {
     const url = String(t[5]);
     if (!/^https:\/\/music\.apple\.com\//.test(url)) return;
@@ -299,9 +299,9 @@ export default class AppleMusic extends View {
     hc(["kill", PREVIEW_NAME]).catch(() => {});
   }
 
-  // Enter, clic o ctrl-p: oye el preview de 30 s de la fila; otra vez, o al cerrar, lo detiene.
-  // Corre como un terminal de herdr-core (hc run), no como hijo de exec: exec corta lo que deja
-  // en segundo plano al terminar, y el preview se callaría al instante.
+  // Enter, click or ctrl-p: hear the 30 s preview of the row; again, or on close, stops it.
+  // Runs as a herdr-core terminal (hc run), not as a child of exec: exec cuts whatever it leaves
+  // in the background when it finishes, and the preview would go silent instantly.
   togglePreview(t, cx) {
     const id = String(t[4]);
     if (!id.startsWith("cat-") || !/^https:\/\//.test(String(t[6]))) return;
@@ -310,8 +310,8 @@ export default class AppleMusic extends View {
     cx.notify();
     const file = `${appHome().replace(/\\/g, "/")}/${PREVIEW_REL}`;
     cx.spawn(async (cx) => {
-      await hc(["kill", PREVIEW_NAME]).catch(() => {}); // por si el anterior sigue sonando
-      // --rm: al acabar el terminal se borra solo; --no-parent y sin etiquetas: no sale en Herdr.
+      await hc(["kill", PREVIEW_NAME]).catch(() => {}); // in case the previous one is still playing
+      // --rm: the terminal deletes itself when done; --no-parent and no labels: it doesn't show in Herdr.
       const r = await hc(["run", "--name", PREVIEW_NAME, "--bg", "--no-parent", "--rm", "--json", "--", "sh", "-c",
         'curl -sfL --max-time 20 -o "$1" "$2" && afplay "$1"', "preview", file, String(t[6])]).catch((e) => ({ error: e }));
       if (r?.error && this.previewing === id) { this.previewing = null; cx.notify(); }
@@ -319,8 +319,8 @@ export default class AppleMusic extends View {
     cx.timer.after(31000, (cx) => { if (this.previewing === id) { this.previewing = null; cx.notify(); } });
   }
 
-  // Pide las portadas que faltan de las primeras filas. Una a la vez: si llega otra petición
-  // mientras tanto, se repite al terminar con lo que se ve entonces.
+  // Requests the missing covers of the first rows. One at a time: if another request arrives
+  // meanwhile, it repeats when done with what is visible then.
   fetchArt(cx) {
     if (!this.tracks) return;
     if (this.fetching) { this.again = true; return; }
@@ -336,14 +336,14 @@ export default class AppleMusic extends View {
         const dir = artDir();
         await fs.mkdir(dir, { recursive: true });
         const have = async (id) => fs.exists(`${dir}/${id}.jpg`).catch(() => false);
-        // De la biblioteca: AppleScript escribe la portada; sips la reduce y la normaliza a JPEG.
+        // From the library: AppleScript writes the cover; sips downsizes it and normalizes it to JPEG.
         const need = [];
         for (const id of lib) if (!(await have(id))) need.push(id);
         if (need.length) {
           await exec("osascript", ["-e", ART_SCRIPT, dir, ...need]);
           await exec("sh", ["-c", `for f in "$@"; do [ -f "$f" ] && sips -s format jpeg -Z ${ART_PX} "$f" --out "$f" >/dev/null 2>&1; done`, "sips", ...need.map((id) => `${dir}/${id}.jpg`)]);
         }
-        // Del catálogo: curl las baja, ya al tamaño pedido en la URL.
+        // From the catalog: curl downloads them, already at the size requested in the URL.
         const down = [];
         for (const t of cat) if (!(await have(String(t[4])))) down.push(t);
         if (down.length) {
@@ -361,11 +361,11 @@ export default class AppleMusic extends View {
     });
   }
 
-  // ctrl-s: elegir a qué playlist agregar la pista seleccionada. Solo canciones de la biblioteca: Música no
-  // deja pasar por script una del catálogo (stream) a la biblioteca ni a una playlist.
+  // ctrl-s: choose which playlist to add the selected track to. Library songs only: Music won't
+  // let a script move a catalog (streaming) song into the library or a playlist.
   openPlaylists(t, cx) {
     if (!/^[0-9A-Fa-f]+$/.test(String(t[4]))) {
-      notify({ title: "Apple Music", body: "No está en tu biblioteca. Con ctrl-o se abre en Música y ahí la agregas.", level: "warning", timeout: 5000 });
+      notify({ title: "Apple Music", body: "Not in your library. Press ctrl-o to open it in Music and add it there.", level: "warning", timeout: 5000 });
       return;
     }
     this.stopPreview();
@@ -383,7 +383,7 @@ export default class AppleMusic extends View {
     });
   }
 
-  // Backspace con el campo vacío: vuelve a la lista de canciones con la búsqueda de antes.
+  // Backspace with an empty field: back to the song list with the previous search.
   backToTracks(cx) {
     this.view = "tracks";
     this.adding = null;
@@ -402,8 +402,8 @@ export default class AppleMusic extends View {
     exec("osascript", ["-e", ADD_SCRIPT, String(t[4]), plid]).then((r) => {
       const [state, track, list] = r.stdout.trim().split("|");
       if (r.code !== 0 || !list) throw new Error(r.stderr.trim() || "osascript failed");
-      notify({ title: "Apple Music", body: state === "already" ? `“${track}” ya estaba en ${list}` : `“${track}” agregada a ${list}`, level: "info", timeout: 3500 });
-    }).catch((e) => notify({ title: "Apple Music", body: `No se pudo agregar: ${String(e?.message ?? e)}`, level: "error", timeout: 6000 }));
+      notify({ title: "Apple Music", body: state === "already" ? `“${track}” was already in ${list}` : `“${track}” added to ${list}`, level: "info", timeout: 3500 });
+    }).catch((e) => notify({ title: "Apple Music", body: `Couldn't add it: ${String(e?.message ?? e)}`, level: "error", timeout: 6000 }));
   }
 
   resetSel() {
@@ -411,7 +411,7 @@ export default class AppleMusic extends View {
     try { this.scroll.scroll_to_item(0); } catch (_) {}
   }
 
-  // Flechas: mueven la selección dentro de la lista y la mantienen a la vista.
+  // Arrows: move the selection within the list and keep it in view.
   moveSel(step, cx) {
     const n = this.matches().length;
     if (!n) return;
@@ -421,7 +421,7 @@ export default class AppleMusic extends View {
   }
 
   onKey(e, cx) {
-    // Tab / Shift+Tab: siguiente o anterior filtro (Downloaded, All, Catalog).
+    // Tab / Shift+Tab: next or previous filter (Downloaded, All, Catalog).
     if (e.key === "tab" && this.view === "tracks" && !e.modifiers?.cmd && !e.modifiers?.alt && !e.modifiers?.ctrl) {
       cx.stop_propagation();
       const modes = ["downloaded", "all", "catalog"];
@@ -460,8 +460,8 @@ export default class AppleMusic extends View {
     this.moveSel(step, cx);
   }
 
-  // Enter o clic: una pista de la biblioteca se reproduce; una del catálogo suena en preview
-  // (abrirla en la app Música es ctrl-o).
+  // Enter or click: a library track plays; a catalog one plays as a preview
+  // (opening it in the Music app is ctrl-o).
   activate(t, cx) {
     if (this.view === "playlists") this.addToPlaylist(t, cx);
     else if (String(t[4]).startsWith("cat-")) this.togglePreview(t, cx);
@@ -475,7 +475,7 @@ export default class AppleMusic extends View {
     jxa(`Application("Music").libraryPlaylists[0].tracks.whose({ persistentID: "${id}" })[0].play()`).catch(() => {});
   }
 
-  // Al cerrarse el diálogo se corta el preview si sonaba.
+  // When the dialog closes, the preview is cut if it was playing.
   async close() {
     if (this.search && this.previewing) await hc(["kill", PREVIEW_NAME]).catch(() => {});
   }
@@ -545,7 +545,7 @@ export default class AppleMusic extends View {
       .child(div().flex_none().text_size(10.5).text_color(t.dim).child(hint));
   }
 
-  // ---- la barra ----------------------------------------------------------------------------
+  // ---- the bar -----------------------------------------------------------------------------
 
   render() {
     if (this.search) return this.renderSearch();

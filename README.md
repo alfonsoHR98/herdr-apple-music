@@ -1,77 +1,78 @@
 # apple-music
 
-Un mod de [Herdr](https://herdr.dev) para Apple Music (la app **Música** de macOS): una barra con la
-canción actual y sus controles, y un buscador sobre tu biblioteca (con filtro de **Downloaded**) y sobre
-todo el catálogo de Apple Music (**Catalog**), para encontrar música sin salir de Herdr.
+A [Herdr](https://herdr.dev) mod for Apple Music (the **Music** app on macOS): a bar with the current
+song and its controls, and a search over your library (with a **Downloaded** filter) and over the whole
+Apple Music catalog (**Catalog**), so you can find music without leaving Herdr.
 
-![Apple Music para Herdr](preview.png)
+![Apple Music for Herdr](preview.png)
 
-Solo macOS. Habla con la app Música mediante `osascript`. Sin cuentas ni claves. Solo usa la red cuando
-buscas en **Catalog** (ver abajo). Guarda las portadas reducidas (unos 5 KB cada una) en
+macOS only. It talks to the Music app through `osascript`. No accounts, no keys. It only uses the network
+when you search **Catalog** (see below). It stores downsized covers (about 5 KB each) in
 `~/.config/herdr-app/data/apple-music/art/`.
 
-## Instalación
+## Install
 
-Pídele a tu agente: *"Read ~/.config/herdr-app/AGENTS.md, then add this mod:
-github.com/alfonsoHR98/herdr-apple-music"*. O a mano:
+Ask your agent: *"Read ~/.config/herdr-app/AGENTS.md, then add this mod:
+github.com/alfonsoHR98/herdr-apple-music"*. Or by hand:
 
 ```sh
 cp -R mods/apple-music ~/.config/herdr-app/mods/
 herdr-app check ~/.config/herdr-app/mods/apple-music
 ```
 
-Mezcla [keys.json](keys.json) con el tuyo (`alt-shift-m` abre el buscador) y agrega la barra como un
-bloque de tu layout, por ejemplo en el sidebar encima de su pie:
+Merge [keys.json](keys.json) into yours (`alt-shift-m` opens the search) and add the bar as a block in
+your layout, for example in the sidebar above its footer:
 
 ```json
 { "id": "music", "type": "block", "size": { "px": 0 }, "min": 0, "content": { "mod": "apple-music" } }
 ```
 
-El id del bloque debe ser `music`: el mod lo reduce a 0 px mientras no suena nada y lo sube a 92 px
-cuando suena algo. Sin el bloque, el buscador funciona igual.
+The block id must be `music`: the mod shrinks it to 0 px while nothing is playing and grows it to 92 px
+when something is. Without the block, the search still works.
 
-La primera vez, macOS pide permiso para que Herdr controle **Música**. Acéptalo (Ajustes del Sistema →
-Privacidad y seguridad → Automatización).
+The first time, macOS asks to let Herdr control **Music**. Accept it (System Settings → Privacy &
+Security → Automation).
 
-## Uso
+## Use
 
-- **Barra:** canción, artista, progreso y los botones anterior · atrás 10 s · play/pausa · adelante
-  10 s · siguiente · buscar.
-- **Buscador (`alt-shift-m`):** filtra tu biblioteca por título, artista o álbum (sin distinguir
-  mayúsculas ni acentos). Cada fila lleva su portada; **Downloaded** muestra solo las canciones guardadas en este Mac
-  (marcadas con ↓); **All** añade las de streaming. Cambia de filtro con **Tab** (y **Shift+Tab** para volver). Navega con **↑ ↓** (también Re Pág, Av Pág, Inicio y Fin) y pulsa **Enter** para reproducir la fila
-  seleccionada, o haz clic en una. Esc cierra.
-- **Agregar a una playlist (`ctrl-s`):** sobre una canción de tu biblioteca, abre la lista de tus playlists
-  (se filtra escribiendo); Enter la agrega, sin duplicarla si ya estaba, y avisa con una notificación.
-  Backspace con el campo vacío vuelve a la búsqueda. Solo funciona con canciones de tu biblioteca.
-- **Catalog:** busca en todo Apple Music (la API pública de búsqueda de iTunes). Las filas traen su portada.
-  **Enter** (o un clic) reproduce el preview de 30 s de la fila seleccionada, sin salir de Herdr (otra vez, o
-  cerrar el diálogo, lo detiene). **ctrl-o** abre la canción en la app Música, donde le das play o la
-  agregas. El país de la tienda sale de la región de tu Mac.
+- **Bar:** song, artist, progress and the buttons previous · back 10 s · play/pause · forward 10 s ·
+  next · search.
+- **Search (`alt-shift-m`):** filters your library by title, artist or album (case and accent
+  insensitive). Each row has its cover; **Downloaded** shows only songs stored on this Mac (marked ↓);
+  **All** adds streaming ones. Switch filters with **Tab** (and **Shift+Tab** to go back). Move with
+  **↑ ↓** (also Page Up, Page Down, Home and End) and press **Enter** to play the selected row, or click
+  one. Esc closes.
+- **Add to a playlist (`ctrl-s`):** on a library song, opens the list of your playlists (type to filter);
+  Enter adds it, without duplicating it if it was already there, and notifies you. Backspace on an empty
+  field goes back to the search. Only works with songs in your library.
+- **Catalog:** searches all of Apple Music (the public iTunes search API). Rows come with their cover.
+  **Enter** (or a click) plays the 30 s preview of the selected row without leaving Herdr (again, or
+  closing the dialog, stops it). **ctrl-o** opens the song in the Music app, where you play or add it.
+  The store country comes from your Mac's region.
 
-## Qué toca
+## What it touches
 
-**Red:** solo con **Catalog**, y solo hacia `itunes.apple.com` (la búsqueda), `is*-ssl.mzstatic.com` (las
-portadas) y `audio-ssl.itunes.apple.com` (el preview). Se envía lo que escribes en el buscador y nada más.
-Se ejecutan `curl` y `afplay` (viene con macOS) —el preview corre como un terminal de herdr-core llamado
-`am-preview`, que no sale en Herdr y se borra solo al terminar— y, solo con ctrl-o,
-`open -a Music <enlace de music.apple.com>`.
+**Network:** only with **Catalog**, and only to `itunes.apple.com` (the search), `is*-ssl.mzstatic.com`
+(covers) and `audio-ssl.itunes.apple.com` (the preview). What you type in the search is sent, nothing
+else. It runs `curl` and `afplay` (ships with macOS) — the preview runs as a herdr-core terminal named
+`am-preview`, which doesn't show in Herdr and deletes itself when done — and, only with ctrl-o,
+`open -a Music <music.apple.com link>`.
 
-Solo la app Música, mediante `osascript -l JavaScript`: lee títulos, artistas, álbumes, ids y portadas de tu
-biblioteca y el estado del reproductor, y reproduce, pausa y adelanta. Las portadas se reducen con `sips`,
-que viene con macOS. La barra comprueba que Música
-esté abierta antes de preguntarle nada, así que nunca la abre; el buscador sí.
+Only the Music app, through `osascript -l JavaScript`: it reads titles, artists, albums, ids and covers
+from your library and the player state, and plays, pauses and seeks. Covers are downsized with `sips`,
+which ships with macOS. The bar checks that Music is running before asking it anything, so it never
+opens it; the search does.
 
-## Límites
+## Limits
 
-- "Descargada" significa que la pista tiene clase `fileTrack` en Música.
-- Las bibliotecas muy grandes (decenas de miles de canciones) tardan un par de segundos en cargar al
-  abrir el buscador.
-- Las portadas se piden para las primeras 30 filas de la lista actual; el resto muestra una nota musical.
-- Música no tiene una orden de AppleScript para reproducir ni agregar una canción del catálogo (responde
-  *Can only duplicate subscription tracks to library source*): por eso desde Herdr solo se pueden oír previews
-  y abrir la canción en Música (ctrl-o); darle play o agregarla se hace allí.
-- El preview dura 30 s y es lo que Apple publica; no es la canción completa.
-- Reproduce una pista; no arma una cola.
+- "Downloaded" means the track has class `fileTrack` in Music.
+- Very large libraries (tens of thousands of songs) take a couple of seconds to load when opening the
+  search.
+- Covers are requested for the first 30 rows of the current list; the rest show a music note.
+- Music has no AppleScript command to play or add a catalog song (it answers *Can only duplicate
+  subscription tracks to library source*): so from Herdr you can only hear previews and open the song in
+  Music (ctrl-o); playing or adding it is done there.
+- The preview lasts 30 s and is what Apple publishes; it is not the full song.
+- It plays one track; it doesn't build a queue.
 
-Código: MIT. Consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Code: MIT. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
