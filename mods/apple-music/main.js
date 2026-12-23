@@ -551,8 +551,7 @@ export default class AppleMusic extends View {
     if (this.search) return this.renderSearch();
     const t = theme(), s = this.state;
     const box = v_flex().id(NAME).size_full().px(12).justify_center().gap(6).overflow_hidden()
-      .bg(t.background).border_t(1).border_color(t.border).text_size(12).text_color(t.muted)
-      .on_size_change((size, cx) => { if (Math.abs(size.width - (this.width ?? 0)) > 2) { this.width = size.width; cx.notify(); } });
+      .bg(t.background).border_t(1).border_color(t.border).text_size(12).text_color(t.muted);
     if (!s) return box;
     const button = (id, icon, tip) => {
       const main = id === "toggle";
@@ -567,7 +566,6 @@ export default class AppleMusic extends View {
     };
     const seconds = s.paused ? s.seconds : Math.min(s.duration || Infinity, s.seconds + (Date.now() - s.at) / 1000);
     const pct = s.duration > 0 ? Math.min(1, seconds / s.duration) : 0;
-    const W = Math.max(40, (this.width ?? 360) - 24 - 2 * 34 - 2 * 8);
     return box
       .child(h_flex().gap(7).items_center().tooltip(`${s.title} · ${s.artist}`)
         .child(svg(ICON("music")).size(12).flex_none().text_color(s.paused ? t.dim : t.ansi1))
@@ -575,7 +573,7 @@ export default class AppleMusic extends View {
         .child(div().flex_shrink(2).min_w(0).truncate().text_color(t.dim).child(s.artist)))
       .child(h_flex().gap(8).items_center().text_size(11)
         .child(div().w(34).flex_none().text_color(t.dim).child(clock(seconds)))
-        .child(div().w(W).h(4).flex_none().rounded(2).bg(t.raised).child(div().h_full().rounded(2).w(pct * W).bg(s.paused ? t.dim : t.ansi2)))
+        .child(div().flex_1().min_w(0).h(4).rounded(2).bg(t.raised).child(div().h_full().rounded(2).w(`${pct * 100}%`).bg(s.paused ? t.dim : t.ansi2)))
         .child(div().w(34).flex_none().text_right().text_color(t.dim).child(clock(s.duration))))
       .child(h_flex().gap(6).items_center().justify_center().children(CONTROLS.map(([id, icon, tip]) =>
         id === "toggle" ? button(id, s.paused ? "play" : "pause", s.paused ? "Play" : "Pause") : button(id, icon, tip))));
